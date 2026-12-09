@@ -127,19 +127,8 @@ for the [Emacs] hacker.
   * [How do I pin package versions or use only tagged releases?](#how-do-i-pin-package-versions-or-use-only-tagged-releases)
   * [How can I use the built-in version of a package?](#how-can-i-use-the-built-in-version-of-a-package)
 - [News](#news)
+  * [Dec 9, 2026](#dec-9-2026)
   * [Jul 1, 2025](#jul-1-2025)
-  * [Jul 1, 2025](#jul-1-2025-1)
-  * [Jun 26, 2025](#jun-26-2025)
-  * [Jun 25, 2025](#jun-25-2025)
-  * [Jun 23, 2025](#jun-23-2025)
-  * [Jun 23, 2025](#jun-23-2025-1)
-  * [Jun 17, 2025](#jun-17-2025)
-  * [Jun 16, 2025](#jun-16-2025)
-  * [Jun 13, 2025](#jun-13-2025)
-  * [Jun 13, 2025](#jun-13-2025-1)
-  * [Jun 10, 2025](#jun-10-2025)
-  * [Jun 9, 2025](#jun-9-2025)
-  * [Apr 5, 2025](#apr-5-2025)
 
 <!-- tocstop -->
 
@@ -4053,96 +4042,15 @@ Note that recent changes are available on the `develop` branch, and
 are only periodically merged into the default `main` branch once there
 has been the opportunity for users to test their stability.
 
+### Dec 9, 2026
+The legacy `master` branch is now considered unsupported, and is no
+longer updated to keep pace with `main`.
+
 ### Jul 1, 2025
 The default branch of `straight.el` is now called `main` instead of
 `master`, to follow prevailing conventions. For backwards
 compatibility, `master` still points at the same commit, and will
 continue to be updated for some time.
-
-### Jul 1, 2025
-The source code of `straight.el` now indicates, for each user option
-(`defcustom`), when that user option needs to be set to take effect.
-This is shown in a `:set` property of each variable definition.
-
-### Jun 26, 2025
-We now have a [troubleshooting section for caches][#trouble/caches],
-in case you changed a user option or package configuration and
-wondered why `straight.el` seemed to be unable to notice the update.
-
-### Jun 25, 2025
-Performance is improved for non-SSD users of the default
-`straight-check-for-modifications` value that includes
-`find-at-startup`, since it would incur a nontrivial delay when
-re-evaluating a `use-package` form that invoked `straight.el`, as a
-bulk `find` command would be executed in a likely unnecessary way. The
-default value for `straight-check-for-modifications` now includes
-`only-once` which restricts modification checking to once per init
-session.
-
-### Jun 23, 2025
-Customize `straight-vc-use-snapshot-installation` to try out snapshot
-installation. Packages will be initially cloned by extracting a
-downloaded tarball, with a tracking file written to note which commit
-was installed, and can later be converted into full repository clones
-if you want to make changes. This massively improves bootstrap
-performance, especially on a slow network connection, and reduces disk
-space utilization. Some VC operations may not be implemented yet for
-packages managed as snapshots; please report any bugs.
-
-### Jun 23, 2025
-Org is installed by default from a GitHub mirror maintained by Jonas.
-Customize `straight-recipes-org-url` to configure.
-
-### Jun 17, 2025
-GNU ELPA is usable from source again; that is, you can elect to
-disable `straight-recipes-gnu-elpa-use-mirror` and operation will
-generally be as intended, due to the returned recipes being updated to
-perform single-branch clones of sub-packages rather than trying to
-interact with the GNU ELPA build system.
-
-### Jun 16, 2025
-GNU ELPA and NonGNU ELPA repositories are, by default, now pulled from
-GitHub mirrors maintained by Jonas, rather than from source. This
-improves performance significantly. The change is to the default value
-of `straight-initial-recipe-repositories`, and is controlled by
-separate user options which you can customize as well,
-`straight-recipes-gnu-elpa-url` and
-`straight-recipes-nongnu-elpa-url`.
-
-### Jun 13, 2025
-The behavior of `M-x straight-use-package` is somewhat changed: it is
-possible to select already-registered packages, and the existing
-recipes for those packages will be respected rather than being
-reverted to the default pulled from a recipe repository. To accomplish
-this the user interface is modified to present a virtual `cache`
-recipe repository at the front of `straight-recipe-repositories`
-within `M-x straight-use-package`, which contains package recipes that
-have already been registered in the current session.
-
-### Jun 13, 2025
-When Git requires a passphrase to be entered to clone a repository,
-you are now prompted for this interactively in the minibuffer, like
-how it works in Magit. For now, this feature is opt-in via the user
-option `straight-display-subprocess-prompts`.
-
-### Jun 10, 2025
-It's now possible to customize the default recipe repositories. You
-can change their recipes arbitrarily, reorder them, or remove them
-entirely. See the new user option
-`straight-initial-recipe-repositories`, whose default value
-corresponds to the previous behavior.
-
-### Jun 9, 2025
-It's now possible to register your own custom hosts with full feature
-parity to the built-in `:host github`, `:host sourcehut`, etc. See the
-docstring of the `straight-hosts` for information. This changes the
-format of entries in `straight-hosts`, but the previous more-limited
-format is still supported for backwards compatibility.
-
-### Apr 5, 2025
-We have a troubleshooting guide available for finding out why your
-packages are always/never rebuilding during Emacs init. Check the [new
-README section][#trouble/rebuilds].
 
 [#principles]: #guiding-principles
 [#quickstart]: #getting-started
