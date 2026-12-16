@@ -273,6 +273,35 @@ return nil."
   "found"     t
   "not-a-key" nil)
 
+(straight-deftest straight--check-dependency-versions ()
+  (let ((straight-check-dependency-versions ',setting)
+        ;; A transaction already in progress keeps
+        ;; `straight--transaction-exec' from scheduling its finalizer.
+        (straight--transaction-alist '((straight-test)))
+        (warnings nil))
+    (cl-letf (((symbol-function #'straight--get-dependencies)
+               (lambda (_) '(("dep" . ,want))))
+              ((symbol-function #'straight--get-package-version)
+               (lambda (_) ,have))
+              ((symbol-function #'straight--warn)
+               (lambda (msg &rest args)
+                 (push (apply #'format msg args) warnings))))
+      (if ,signals
+          (should-error (straight--check-dependency-versions "pkg"))
+        (straight--check-dependency-versions "pkg"))
+      (should (= ,warned (length warnings)))))
+  (setting have          want         signals warned)
+  warn     "2.0"         "1.0"        nil     0
+  warn     "1.0"         "2.0"        nil     1
+  warn     nil           "1.0"        nil     1
+  error    "1.0"         "2.0"        t       0
+  nil      "1.0"         "2.0"        nil     0
+  warn     "$Id: x.el $" nil          nil     0
+  warn     "$Id: x.el $" "0"          nil     1
+  error    "$Id: x.el $" "0"          t       0
+  nil      "$Id: x.el $" "0"          nil     0
+  warn     "1.0"         "prerelease" nil     1)
+
 (straight-deftest straight--dependencies ()
   (let ((straight--build-cache (make-hash-table :test #'equal)))
     (cl-loop for (key val) on ',build-cache by #'cddr

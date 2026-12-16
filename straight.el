@@ -5980,6 +5980,10 @@ but will signal a warning when making it available. The warning is
 printed on every startup. With value nil, straight.el will ignore
 version constraints. This was the previous behavior.
 
+A version that cannot be parsed, either the one the dependency
+declares or the minimum the package requires, is reported in the
+same way.
+
 At present, there is no facility for ignoring specific unsatisfied
 version constraints. This may be added if use cases emerge for that."
   :type '(choice
@@ -6026,17 +6030,30 @@ are available at all."
              (version-regexp-alist
               (append straight-extra-version-regexps
                       version-regexp-alist)))
-         (when (and want-ver
-                    (version< (or have-ver "0")
-                              want-ver))
-           (straight--report-dependency-version-issue
-            (substitute-command-keys
-             (format
-              (concat
-               "Package %s requires %s version %s, but only "
-               "have %s; consider \\[straight-pull-package]")
-              package dep-name want-ver
-              (or have-ver "copy without version number"))))))))))
+         (when want-ver
+           ;; An unparsable version is reported like a mismatch,
+           ;; outside the `condition-case' so that the error the
+           ;; report signals with the `error' setting gets through.
+           (pcase (condition-case err
+                      (version< (or have-ver "0") want-ver)
+                    (error (error-message-string err)))
+             ((and (pred stringp) parse-error)
+              (straight--report-dependency-version-issue
+               (format
+                (concat
+                 "Package %s requires %s version %s, but cannot "
+                 "compare it with version %S: %s")
+                package dep-name want-ver (or have-ver "0")
+                parse-error)))
+             ('t
+              (straight--report-dependency-version-issue
+               (substitute-command-keys
+                (format
+                 (concat
+                  "Package %s requires %s version %s, but only "
+                  "have %s; consider \\[straight-pull-package]")
+                 package dep-name want-ver
+                 (or have-ver "copy without version number"))))))))))))
 
 ;;;;; Autoload generation
 
