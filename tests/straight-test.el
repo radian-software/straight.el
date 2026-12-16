@@ -302,6 +302,23 @@ return nil."
   nil      "$Id: x.el $" "0"          nil     0
   warn     "1.0"         "prerelease" nil     1)
 
+(ert-deftest straight--check-dependency-versions/once-per-transaction ()
+  "A transaction reports a dependency version issue only once.
+The check runs both when a package is built and when it is made
+available, so this keeps a problem from being reported twice."
+  (let ((straight-check-dependency-versions 'warn)
+        (straight--transaction-alist '((straight-test)))
+        (warnings 0))
+    (cl-letf (((symbol-function #'straight--get-dependencies)
+               (lambda (_) '(("dep" . "2.0"))))
+              ((symbol-function #'straight--get-package-version)
+               (lambda (_) "1.0"))
+              ((symbol-function #'straight--warn)
+               (lambda (&rest _) (cl-incf warnings))))
+      (straight--check-dependency-versions "pkg")
+      (straight--check-dependency-versions "pkg")
+      (should (= 1 warnings)))))
+
 (straight-deftest straight--dependencies ()
   (let ((straight--build-cache (make-hash-table :test #'equal)))
     (cl-loop for (key val) on ',build-cache by #'cddr
