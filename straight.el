@@ -6024,36 +6024,37 @@ are available at all."
   (straight--transaction-exec
    (intern (format "check-dependency-versions-%s" package))
    :now
-   (dolist (spec (straight--get-dependencies package))
-     (cl-destructuring-bind (dep-name . want-ver) spec
-       (let ((have-ver (straight--get-package-version dep-name))
-             (version-regexp-alist
-              (append straight-extra-version-regexps
-                      version-regexp-alist)))
-         (when want-ver
-           ;; An unparsable version is reported like a mismatch,
-           ;; outside the `condition-case' so that the error the
-           ;; report signals with the `error' setting gets through.
-           (pcase (condition-case err
-                      (version< (or have-ver "0") want-ver)
-                    (error (error-message-string err)))
-             ((and (pred stringp) parse-error)
-              (straight--report-dependency-version-issue
-               (format
-                (concat
-                 "Package %s requires %s version %s, but cannot "
-                 "compare it with version %S: %s")
-                package dep-name want-ver (or have-ver "0")
-                parse-error)))
-             ('t
-              (straight--report-dependency-version-issue
-               (substitute-command-keys
-                (format
-                 (concat
-                  "Package %s requires %s version %s, but only "
-                  "have %s; consider \\[straight-pull-package]")
-                 package dep-name want-ver
-                 (or have-ver "copy without version number"))))))))))))
+   (lambda ()
+     (dolist (spec (straight--get-dependencies package))
+       (cl-destructuring-bind (dep-name . want-ver) spec
+         (let ((have-ver (straight--get-package-version dep-name))
+               (version-regexp-alist
+                (append straight-extra-version-regexps
+                        version-regexp-alist)))
+           (when want-ver
+             ;; An unparsable version is reported like a mismatch,
+             ;; outside the `condition-case' so that the error the
+             ;; report signals with the `error' setting gets through.
+             (pcase (condition-case err
+                        (version< (or have-ver "0") want-ver)
+                      (error (error-message-string err)))
+               ((and (pred stringp) parse-error)
+                (straight--report-dependency-version-issue
+                 (format
+                  (concat
+                   "Package %s requires %s version %s, but cannot "
+                   "compare it with version %S: %s")
+                  package dep-name want-ver (or have-ver "0")
+                  parse-error)))
+               ('t
+                (straight--report-dependency-version-issue
+                 (substitute-command-keys
+                  (format
+                   (concat
+                    "Package %s requires %s version %s, but only "
+                    "have %s; consider \\[straight-pull-package]")
+                   package dep-name want-ver
+                   (or have-ver "copy without version number")))))))))))))
 
 ;;;;; Autoload generation
 
