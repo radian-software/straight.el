@@ -5937,9 +5937,9 @@ not have even built the package on this run of straight.el)."
                    (format "%s.el" package)))
                  (list
                   :version
-                  (replace-regexp-in-string
-                   "-.*" ""
-                   (straight--read-package-header "\\(Package-\\)?Version"))
+                  (when-let* ((version (straight--read-package-header
+                                        "\\(Package-\\)?Version")))
+                    (replace-regexp-in-string "-.*" "" version))
                   :dependencies
                   (straight--process-dependencies
                    (straight--read-package-header

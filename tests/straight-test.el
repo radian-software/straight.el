@@ -319,6 +319,26 @@ available, so this keeps a problem from being reported twice."
       (straight--check-dependency-versions "pkg")
       (should (= 1 warnings)))))
 
+(straight-deftest straight--compute-dependency-info ()
+  (let ((straight--build-cache (make-hash-table :test #'equal))
+        (dir (make-temp-file "straight-test-" 'dir)))
+    (unwind-protect
+        (cl-letf (((symbol-function #'straight--build-file)
+                   (lambda (_package file) (expand-file-name file dir))))
+          (with-temp-file (expand-file-name "pkg.el" dir)
+            (insert ,header))
+          (straight--compute-dependency-info "pkg")
+          (should (equal ,version (straight--get-package-version "pkg")))
+          (should (equal ',dependencies (straight--get-dependencies "pkg"))))
+      (delete-directory dir 'recursive)))
+  (header version dependencies)
+  ";; Version: 1.0\n;; Package-Requires: ((dep \"2.0\"))\n"
+  "1.0" (("dep" . "2.0"))
+  ";; Package-Requires: ((dep \"2.0\"))\n"
+  nil (("dep" . "2.0"))
+  ";; Version 1.0\n;; Package-Requires: ((dep \"2.0\"))\n"
+  nil (("dep" . "2.0")))
+
 (straight-deftest straight--dependencies ()
   (let ((straight--build-cache (make-hash-table :test #'equal)))
     (cl-loop for (key val) on ',build-cache by #'cddr
